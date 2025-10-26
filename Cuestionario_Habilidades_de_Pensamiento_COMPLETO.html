@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧠 Cuestionario: Habilidades de Pensamiento</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 40px; background: #eef2ff; }
+  h1 { text-align: center; color: #2b2b7f; }
+  .container { max-width: 800px; margin: 0 auto; }
+  .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); margin-bottom: 20px; }
+  .progress { font-weight: bold; color: #2b2b7f; margin-bottom: 10px; }
+  .pregunta-titulo { font-size: 1.1rem; margin-bottom: 12px; }
+  .opciones { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  button.opcion { padding: 10px 12px; border: none; border-radius: 8px; background-color: #2b2b7f; color: white; cursor: pointer; transition: 0.2s; text-align: left; }
+  button.opcion:hover { transform: translateY(-1px); }
+  button.opcion[disabled] { opacity: 0.6; cursor: default; transform: none; }
+  .feedback { font-weight: bold; margin-top: 10px; min-height: 1.6em; }
+  .feedback.correct { color: green; }
+  .feedback.incorrect { color: red; }
+  .controls { margin-top: 16px; display:flex; gap:10px; justify-content:flex-end; }
+  #siguiente { background: #4b8f4b; padding: 8px 14px; border-radius:8px; color: white; border: none; cursor: pointer; display: none; }
+  #reiniciar { background: #2b2b7f; padding: 8px 14px; border-radius:8px; color: white; border: none; cursor: pointer; display: none; }
+  #resultadoFinal { font-size: 1.1em; font-weight: bold; text-align: center; color: #2b2b7f; margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🧠 Cuestionario: Habilidades de Pensamiento</h1>
+  <div class="card">
+    <div class="progress" id="progress">Pregunta 1 de 30</div>
+    <div class="pregunta-titulo" id="preguntaTitulo">Cargando pregunta...</div>
+    <div class="opciones" id="opciones"></div>
+    <p class="feedback" id="feedback"></p>
+    <div class="controls">
+      <button id="siguiente">Siguiente ➜</button>
+      <button id="reiniciar">Reiniciar</button>
+    </div>
+  </div>
+  <div id="resultadoFinal"></div>
+</div>
+<script>
+const preguntas = [
+  { pregunta: "1. ¿Qué es el pensamiento?", opciones: ["Una emoción intensa", "Un proceso mental que permite razonar y analizar", "Un reflejo corporal", "Una reacción automática"], correcta: 1, explicacion: "El pensamiento es una actividad mental superior que permite analizar y razonar." },
+  { pregunta: "2. ¿Cuál es un ejemplo de pensamiento crítico?", opciones: ["Aceptar todo sin cuestionar", "Evaluar la validez de una información antes de creerla", "Repetir lo que otros dicen", "Tomar decisiones por impulso"], correcta: 1, explicacion: "El pensamiento crítico implica analizar información antes de aceptarla." },
+  { pregunta: "3. ¿Qué tipo de pensamiento busca soluciones lógicas y ordenadas?", opciones: ["Divergente", "Convergente", "Abstracto", "Creativo"], correcta: 1, explicacion: "El pensamiento convergente busca respuestas precisas mediante la lógica." },
+  { pregunta: "4. ¿Qué es el pensamiento abstracto?", opciones: ["Pensar en ideas concretas", "Pensar en conceptos sin necesidad de verlos", "Usar solo los sentidos", "Repetir información"], correcta: 1, explicacion: "El pensamiento abstracto permite comprender ideas que no son tangibles." },
+  { pregunta: "5. ¿Qué caracteriza al pensamiento analítico?", opciones: ["La emoción", "La capacidad de dividir un problema en partes", "La intuición", "El azar"], correcta: 1, explicacion: "El pensamiento analítico descompone los problemas para entenderlos mejor." },
+  { pregunta: "6. ¿Cuál de estos es un pensamiento reflexivo?", opciones: ["Actuar sin pensar", "Evaluar consecuencias antes de decidir", "Reaccionar de inmediato", "Repetir decisiones pasadas"], correcta: 1, explicacion: "El pensamiento reflexivo implica analizar antes de actuar." },
+  { pregunta: "7. ¿Qué tipo de pensamiento se usa para imaginar nuevas posibilidades?", opciones: ["Convergente", "Lógico", "Creativo", "Repetitivo"], correcta: 2, explicacion: "El pensamiento creativo busca soluciones e ideas innovadoras." },
+  { pregunta: "8. ¿Qué función cumple el pensamiento lógico?", opciones: ["Organizar ideas y argumentar con coherencia", "Dejarse llevar por emociones", "Evitar pensar demasiado", "Fomentar la intuición"], correcta: 0, explicacion: "El pensamiento lógico permite razonar de forma estructurada y coherente." },
+  { pregunta: "9. ¿Qué diferencia al pensamiento crítico del dogmático?", opciones: ["El crítico cuestiona y analiza, el dogmático acepta sin pruebas", "El dogmático analiza todo", "Son iguales", "El crítico evita pensar"], correcta: 0, explicacion: "El pensamiento crítico duda y evalúa; el dogmático acepta sin cuestionar." },
+  { pregunta: "10. ¿Qué tipo de pensamiento se desarrolla al resolver problemas matemáticos?", opciones: ["Intuitivo", "Convergente", "Abstracto", "Emocional"], correcta: 1, explicacion: "Resolver problemas matemáticos estimula el pensamiento convergente y lógico." },
+  { pregunta: "11. ¿Qué son los procesos cognitivos?", opciones: ["Actividades mentales que permiten conocer y comprender el mundo", "Movimientos musculares", "Reacciones químicas del cuerpo", "Respuestas emocionales"], correcta: 0, explicacion: "Son operaciones mentales que intervienen en el conocimiento y aprendizaje." },
+  { pregunta: "12. ¿Cuál es un proceso cognitivo básico?", opciones: ["Respirar", "Percibir", "Caminar", "Comer"], correcta: 1, explicacion: "Percibir es un proceso cognitivo porque implica interpretar estímulos." },
+  { pregunta: "13. ¿Qué proceso permite mantener la información activa para resolver tareas?", opciones: ["Percepción", "Atención", "Memoria de trabajo", "Lenguaje"], correcta: 2, explicacion: "La memoria de trabajo conserva información temporalmente para usarla." },
+  { pregunta: "14. ¿Qué proceso cognitivo permite concentrarse en estímulos relevantes?", opciones: ["Atención", "Motivación", "Percepción", "Emoción"], correcta: 0, explicacion: "La atención selecciona información importante del entorno." },
+  { pregunta: "15. ¿Qué proceso cognitivo transforma información visual en significado?", opciones: ["Percepción", "Lenguaje", "Imaginación", "Motivación"], correcta: 0, explicacion: "La percepción interpreta los estímulos sensoriales para darles sentido." },
+  { pregunta: "16. ¿Qué proceso cognitivo permite comprender y expresar ideas mediante palabras?", opciones: ["Lenguaje", "Atención", "Motivación", "Percepción"], correcta: 0, explicacion: "El lenguaje es clave para comunicar y estructurar el pensamiento." },
+  { pregunta: "17. ¿Cuál de los siguientes es un proceso cognitivo superior?", opciones: ["Razonamiento", "Respiración", "Reflejos", "Digestión"], correcta: 0, explicacion: "El razonamiento es un proceso cognitivo complejo que requiere análisis." },
+  { pregunta: "18. ¿Qué proceso permite recordar hechos pasados?", opciones: ["Memoria", "Atención", "Percepción", "Motivación"], correcta: 0, explicacion: "La memoria almacena y recupera información y experiencias previas." },
+  { pregunta: "19. ¿Qué proceso está directamente relacionado con la resolución de problemas?", opciones: ["Pensamiento", "Atención", "Motivación", "Percepción"], correcta: 0, explicacion: "El pensamiento permite analizar y resolver situaciones complejas." },
+  { pregunta: "20. ¿Qué proceso cognitivo influye en el aprendizaje y la concentración?", opciones: ["Sueño", "Atención", "Hambre", "Reflejo"], correcta: 1, explicacion: "La atención es esencial para aprender y mantener la concentración." },
+  { pregunta: "21. ¿Qué es la creatividad?", opciones: ["Copiar ideas existentes", "Producir ideas nuevas y útiles", "Repetir patrones", "Seguir reglas estrictas"], correcta: 1, explicacion: "La creatividad implica generar ideas originales y valiosas." },
+  { pregunta: "22. ¿Qué tipo de pensamiento impulsa la creatividad?", opciones: ["Convergente", "Divergente", "Mecánico", "Automático"], correcta: 1, explicacion: "El pensamiento divergente busca múltiples soluciones posibles." },
+  { pregunta: "23. ¿Cuál de las siguientes actividades estimula la creatividad?", opciones: ["Experimentar con nuevas ideas", "Repetir tareas rutinarias", "Evitar riesgos", "Seguir instrucciones al pie de la letra"], correcta: 0, explicacion: "Probar nuevas ideas promueve la creatividad." },
+  { pregunta: "24. ¿Qué factor facilita el pensamiento creativo?", opciones: ["Curiosidad", "Miedo al error", "Rutina", "Conformismo"], correcta: 0, explicacion: "La curiosidad impulsa la exploración de nuevas posibilidades." },
+  { pregunta: "25. ¿Qué característica define a una persona creativa?", opciones: ["Mente cerrada", "Flexibilidad mental", "Dependencia de otros", "Temor al cambio"], correcta: 1, explicacion: "La flexibilidad mental permite ver los problemas desde distintas perspectivas." },
+  { pregunta: "26. ¿Qué relación existe entre creatividad y aprendizaje?", opciones: ["Ambas fomentan la resolución de problemas", "No tienen relación", "La creatividad impide aprender", "El aprendizaje bloquea la imaginación"], correcta: 0, explicacion: "Creatividad y aprendizaje estimulan el desarrollo intelectual y la innovación." },
+  { pregunta: "27. ¿Qué se necesita para desarrollar la creatividad?", opciones: ["Curiosidad, práctica y apertura mental", "Evitar los errores", "Repetir lo conocido", "Seguir órdenes estrictas"], correcta: 0, explicacion: "La creatividad se nutre de la práctica, la curiosidad y la libertad mental." },
+  { pregunta: "28. ¿Cuál de estos ámbitos requiere creatividad?", opciones: ["Ciencia, arte y tecnología", "Solo el arte", "Solo los deportes", "Ninguno"], correcta: 0, explicacion: "La creatividad está presente en cualquier campo donde se generen ideas nuevas." },
+  { pregunta: "29. ¿Qué tipo de pensamiento se utiliza para generar ideas originales?", opciones: ["Divergente", "Convergente", "Automático", "Repetitivo"], correcta: 0, explicacion: "El pensamiento divergente promueve la generación de ideas innovadoras." },
+  { pregunta: "30. ¿Por qué es importante la creatividad en la vida diaria?", opciones: ["Permite adaptarse y resolver problemas de manera original", "Evita los desafíos", "Elimina la necesidad de pensar", "Solo es útil en el arte"], correcta: 0, explicacion: "La creatividad ayuda a enfrentar los retos con soluciones novedosas." }
+];
+
+let current = 0;
+let score = 0;
+let answeredCorrectly = false;
+
+const progressEl = document.getElementById('progress');
+const preguntaTituloEl = document.getElementById('preguntaTitulo');
+const opcionesEl = document.getElementById('opciones');
+const feedbackEl = document.getElementById('feedback');
+const siguienteBtn = document.getElementById('siguiente');
+const reiniciarBtn = document.getElementById('reiniciar');
+const resultadoFinalEl = document.getElementById('resultadoFinal');
+
+function mostrarPregunta(index) {
+  const q = preguntas[index];
+  progressEl.textContent = `Pregunta ${index + 1} de ${preguntas.length}`;
+  preguntaTituloEl.textContent = q.pregunta;
+  opcionesEl.innerHTML = '';
+  feedbackEl.textContent = '';
+  feedbackEl.className = 'feedback';
+  siguienteBtn.style.display = 'none';
+  reiniciarBtn.style.display = 'none';
+  answeredCorrectly = false;
+
+  q.opciones.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opcion';
+    btn.textContent = opt;
+    btn.dataset.index = i;
+
+    btn.addEventListener('click', () => {
+      if (answeredCorrectly) return;
+
+      if (parseInt(btn.dataset.index) === q.correcta) {
+        answeredCorrectly = true;
+        score++;
+        feedbackEl.textContent = '✅ ¡Correcto! ' + q.explicacion;
+        feedbackEl.classList.add('correct');
+        Array.from(opcionesEl.children).forEach(b => b.disabled = true);
+        if (current < preguntas.length - 1) {
+          siguienteBtn.style.display = 'inline-block';
+        } else {
+          reiniciarBtn.style.display = 'inline-block';
+          mostrarResultado();
+        }
+      } else {
+        feedbackEl.textContent = '❌ Incorrecto. ' + q.explicacion;
+        feedbackEl.classList.add('incorrect');
+      }
+    });
+
+    opcionesEl.appendChild(btn);
+  });
+}
+
+function mostrarResultado() {
+  resultadoFinalEl.innerHTML = `🎯 Acertaste ${score} de ${preguntas.length} preguntas.`;
+  if (score === preguntas.length) {
+    resultadoFinalEl.innerHTML += ' 🌟 ¡Perfecto!';
+  } else if (score >= preguntas.length * 0.7) {
+    resultadoFinalEl.innerHTML += ' 🎉 ¡Buen trabajo!';
+  } else {
+    resultadoFinalEl.innerHTML += ' Sigue practicando.';
+  }
+}
+
+siguienteBtn.addEventListener('click', () => {
+  if (!answeredCorrectly) return;
+  current++;
+  if (current < preguntas.length) {
+    mostrarPregunta(current);
+  }
+});
+
+reiniciarBtn.addEventListener('click', () => {
+  current = 0;
+  score = 0;
+  resultadoFinalEl.textContent = '';
+  mostrarPregunta(current);
+});
+
+mostrarPregunta(current);
+</script>
+</body>
+</html>
